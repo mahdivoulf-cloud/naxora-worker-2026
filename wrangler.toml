@@ -1,0 +1,16 @@
+name = "naxora2"
+main = "worker.js"
+compatibility_date = "2026-12-24"
+# متغیرهای داشبورد پاک نشن
+keep_vars = true
+
+[triggers]
+crons = ["*/10 * * * *"]
+
+[observability]
+enabled = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "nexora2-db"
+database_id = "dc3ae9be-617f-40b6-893e-645886926a20"
