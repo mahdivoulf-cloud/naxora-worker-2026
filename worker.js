@@ -18,24 +18,25 @@ t,"INSERT OR IGNORE INTO g2_daily(id,day,k) VALUES(?,?,?)",e,k(),i),await s(t,"U
 1}async function $(t,e,i){let a=await g(t,"SELECT loan,loan_due FROM g2_players WHERE id=?",e),n=a.loan>0&&a.loan_due<l()?Math.min(i,a.loan):0;return await s(t,
 "UPDATE g2_players SET coins=coins+?, loan=loan-? WHERE id=?",i-n,n,e),n?`\n⚠️ ${d(n)} سکه بابت وام عقب‌افتاده کم شد.`:""}var wa=[[["👤 پروفایل","profile"],["💰 کیف پول","wallet"]],[["🌆 استریت","street"]],[["💼 شغل","jobs"],["⛏ معدن","mine"]],[["🛒 مارکت","market"],["🕳 زیرزمین ۱۳","shop"]],[["🏪 مغازه‌ها",
 "biz"],["🎰 کازینو","games"]],[["💹 ترید","trades"],["🕵️ شب مافیا",
-"newmaf"]],[["🎯 مأموریت","quests"],["🏆 رتبه","top"]],[["📖 راهنما","help"]]],R=[[["🏠 منو","menu"]]],Ra={police:["سرباز","گروهبان",
+"newmaf"]],[["🎯 مأموریت","quests"],["🏆 رتبه","top"]],[["🎁 روزانه","x:day"],["🏅 دستاوردها","x:ach"]],[["🏁 فصل هفته","x:week"],["🧭 راهنمای شروع","x:start"]],[["🔁 تغییر جبهه","side"],["💻 ماینر","miner"]],[["🛒 فروشگاه سکه","pay:home"]],[["📖 راهنما","help"]]],R=[[["🏠 منو","menu"]]],Ra={police:["سرباز","گروهبان",
 "ستوان","سرگرد","سرهنگ"],crime:["پادو","سارق","دست راست",
 "کاپو","پدرخوانده"]},ba=t=>Ra[t.side][Math.min(4,Math.floor(Math.sqrt(
 t.side_xp/80)))],be=()=>({text:`🌆 <b>NEXORA</b>\nیکی رو انتخاب کن:`,kb:wa});function Ne(t,e){let i=e.side?(e.side===
 "police"?"👮 پلیس":"🦹 خلافکار")+" — "+ba(e):"انتخاب نشده";
-return{text:`👤 <b>${p(e.name)}</b>\n🆔 <code>${e.id}</code>\n⭐ لول ${X(e.xp)} (تجربه ${e.xp})\n❤️ سلامتی ${e.health}\n📣 شهرت ${e.fame}\n⚔️ ${i}\n💰 کیف ${d(e.coins)} | 🏦 بانک ${d(e.bank)}`,kb:R}}async function ht(t,e,i){
-let a={police:"police",پلیس:"police",crime:"crime",خلافکار:"crime"}[i];
-return e.side?{text:"جبهه فقط یک بار انتخاب می‌شه.",kb:[
-[["🌆 استریت","street"]],...R]}:a?(await s(t,"UPDATE g2_players SET side=?, side_xp=0 WHERE id=? AND side IS NULL",a,e.id),{text:a==="police"?"👮 به پلیس خوش اومدی!":"🦹 به دنیای خلاف خوش اومدی!",kb:[[[
-"🌆 استریت","street"]],...R]}):{text:"جبهه‌ات رو انتخاب کن. <b>فقط یک بار</b> می‌شه.",kb:[[["👮 پلیس","side police"],["🦹 خلافکار",
-"side crime"]],...R]}}function Ae(t,e){if(!e.side)return ht(t,e);let i=e.side===
+return{text:`👤 <b>${p(e.name)}</b>\n🆔 <code>${e.id}</code>\n⭐ لول ${X(e.xp)} (تجربه ${e.xp})\n❤️ سلامتی ${e.health}\n📣 شهرت ${e.fame}\n⚔️ ${i}\n💰 کیف ${d(e.coins)} | 🏦 بانک ${d(e.bank)}`,kb:R}}async function ht(t,e,i){let a={police:"police",پلیس:"police",crime:"crime",خلافکار:"crime"}[i],back=[[["🌆 استریت","street"]],...R];
+if(!a||a===e.side)return{text:e.side?`🔁 پنل تغییر جبهه\nجبهه فعلی: ${e.side==="police"?"پلیس":"خلافکار"}\nهزینه ۱۰۰ هزار، هفته‌ای یک‌بار. رتبه جبهه صفر می‌شه و از دسته خارج می‌شی.`:"جبهه‌ات رو انتخاب کن.",kb:[[["👮 پلیس","side police"],["🦹 خلافکار","side crime"]],...R]};
+if(e.side){if(await g(t,"SELECT 1 AS x FROM g2_gangs WHERE boss=?",e.id))return{text:"رئیس دسته نمی‌تونه جبهه عوض کنه.",kb:back};
+let last=await g(t,"SELECT v FROM g2_kv WHERE id=? AND k='side'",e.id);if(last&&l()-last.v<604800)return{text:"هفته‌ای فقط یک بار می‌شه.",kb:back};
+if(!await b(t,e.id,1e5))return{text:"۱۰۰ هزار سکه لازمه.",kb:back};
+await s(t,"INSERT OR REPLACE INTO g2_kv(id,k,v) VALUES(?,'side',?)",e.id,l());await s(t,"DELETE FROM g2_members WHERE id=?",e.id)}
+await s(t,"UPDATE g2_players SET side=?, side_xp=0 WHERE id=?",a,e.id);return{text:a==="police"?"👮 به پلیس خوش اومدی!":"🦹 به دنیای خلاف خوش اومدی!",kb:back}}function Ae(t,e){if(!e.side)return ht(t,e);let i=e.side===
 "police"?[[["🏢 کلانتری","gang"],["🚨 تحت تعقیب و بونتی",
 "station"]],[["🚓 گشت","patrol"],["🏦 دفاع از بانک","heist"]]]:
 [[["🏴 گنگ","gang"],["🦹 عملیات خلاف","crime"]],[["🏦 سرقت بانک",
 "heist"],["⛓ زندان","jail"]]];return{text:e.side==="police"?"🌆 <b>استریت</b> | 👮 پلیس":"🌆 <b>استریت</b> | 🦹 خلافکار",kb:[...i,
 [["🏆 مسابقات","arena"],["🏙 محله","turf"]],...R]}}var ye=()=>({text:`🏆 <b>مسابقات</b>\nمسابقه و بوکس توی گروه اجرا می‌شن و تماشاگرها می‌تونن شرط ببندن.`,
 kb:[[["🚗 مسابقه ماشین","newrace"],["🥊 بوکس","newbox"]],[["💻 ماینر","miner"],["🅿️ پارکینگ","garage"]],[["🌆 استریت",
-"street"]],...R]});async function he(t){let{results:e}=await w(t,"SELECT name,xp,coins+bank+dep-loan AS w FROM g2_players WHERE banned=0 ORDER BY xp DESC, w DESC LIMIT 10").all();return{text:`🏆 <b>برترین‌ها</b>\n`+e.map((a,n)=>`${n+1}. ${p(a.name)} — لول ${X(a.xp)} | ${d(a.w)}`).join(`\n`),kb:R}}var G=t=>({text:t,kb:R});function $e(t,e){let i=`💰 کیف پول: ${d(e.coins)}\n🏦 بانک: ${d(e.bank)}`;e.dep&&(i+=`\n📦 سپرده: ${d(e.dep)} (${e.dep_end>l()?I(e.dep_end-l())+" مانده":"آماده برداشت"})`),e.loan&&(i+=`\n💳 بدهی وام: ${d(e.loan)}${e.loan_due<l()?" (عقب‌افتاده!)":""}`),
+"street"]],...R]});async function he(t,e,m){let w_=m==="w",{results:r}=await w(t,`SELECT name,xp,(SELECT COUNT(*) FROM g2_kv k WHERE k.id=g2_players.id AND k.k LIKE 'a%') AS m,coins+bank+dep-loan AS w FROM g2_players WHERE banned=0 ORDER BY ${w_?"w DESC, xp DESC":"xp DESC, w DESC"} LIMIT 10`).all(),at=new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Tehran"});return{text:`🏆 <b>برترین‌ها (${w_?"ثروت":"لول"})</b>\n`+r.map((a,n)=>`${n+1}. ${p(a.name)}${a.m?" 🏅"+a.m:""} — لول ${X(a.xp)} | ${d(a.w)}`).join("\n")+`\n\n🕒 ${at}`,kb:[[["📈 لول","top x"],["💰 ثروت","top w"]],[["🔄 بروزرسانی",w_?"top w":"top x"]],...R]}}var G=t=>({text:t,kb:R});function $e(t,e){let i=`💰 کیف پول: ${d(e.coins)}\n🏦 بانک: ${d(e.bank)}`;e.dep&&(i+=`\n📦 سپرده: ${d(e.dep)} (${e.dep_end>l()?I(e.dep_end-l())+" مانده":"آماده برداشت"})`),e.loan&&(i+=`\n💳 بدهی وام: ${d(e.loan)}${e.loan_due<l()?" (عقب‌افتاده!)":""}`),
 i+=`\n\nدستورها: واریز 5 هزار | برداشت 5 هزار | سپرده 20 هزار | وام 50 هزار | تسویه | انتقال 5 هزار`;let a=e.dep&&e.dep_end<=l()?[[["📦 برداشت سپرده",
 "depget"]],...R]:R;return{text:i,kb:a}}async function Se(t,e,i){let a=await s(t,
 "UPDATE g2_players SET coins=coins-?, bank=bank+? WHERE id=? AND coins>=?",i,i,e.
@@ -236,29 +237,26 @@ f/3):0;return m&&await $(t,n.helper,m),await H(t,e.id,u*5),await s(t,"UPDATE g2_
 ja=t=>{let e=t-1,i=[e&3,e>>2&3,e>>4&3],a=new Set(i).size;return a===1?i[0]===3?15:
 5:a===2?i.filter(n=>n===3).length===2?1.5:.5:0},ot=(t,e)=>i=>t.includes(i)?e:0,gi=t=>t===
 6?4:t===5?1.5:0,ft={slot:["اسلات","🎰",{x:["شانس",ja]}],dart:["دارت",
-"🎯",{c:["وسط ×۵.۵",ot([6],5.5)],r:["قرمز ×۲.۷",ot([3,5],2.7)],w:[
-"سفید ×۲.۷",ot([2,4],2.7)]}],basket:["بسکتبال","🏀",{i:["داخل ×۲.۲۵",ot([4,5],2.25)],o:["بیرون ×۱.۵",ot([1,2,3],1.5)]}],foot:["فوتبال",
+"🎯",{c:["وسط ×۵.۵",ot([6],5.5)],r:["قرمز ×۲.۷",ot([2,4],2.7)],w:["سفید ×۲.۷",ot([3,5],2.7)]}],basket:["بسکتبال","🏀",{i:["داخل ×۲.۲۵",ot([4,5],2.25)],o:["بیرون ×۱.۵",ot([1,2,3],1.5)]}],foot:["فوتبال",
 "⚽",{i:["داخل ×۱.۵",ot([3,4,5],1.5)],o:["بیرون ×۲.۲۵",ot([1,2],
-2.25)]}],dice:["تاس","🎲",{x:["شانس",gi]}],bowl:["بولینگ","🎳",
-{x:["شانس",gi]}]},Ot=()=>L(`🎰 <b>کازینو</b>\nیک بازی رو انتخاب کن.\n\n🎰 سه تا ۷ ×۱۵ | سه تای دیگه ×۵ | دو تا ۷ ×۱.۵ | جفت دیگه ×۰.۵\n🎲 تاس و 🎳 بولینگ: بهترین نتیجه ×۴ | دومی ×۱.۵`,
+2.25)]}],dice:["تاس","🎲",{e:["زوج ×۱.۹",ot([2,4,6],1.9)],o:["فرد ×۱.۹",ot([1,3,5],1.9)]}],bowl:["بولینگ","🎳",
+{x:["شانس",gi]}]},Ot=()=>L(`🎰 <b>کازینو</b>\nیک بازی رو انتخاب کن.\n\n🎰 سه تا ۷ ×۱۵ | سه تای دیگه ×۵ | دو تا ۷ ×۱.۵ | جفت دیگه ×۰.۵\n🎲 تاس: زوج یا فرد ×۱.۹ (مثلاً «تاس زوج 500»)\n🎳 بولینگ: بهترین ×۴ | دومی ×۱.۵`,
 [[["🎰 اسلات","cg slot"],["🎯 دارت","cg dart"]],[["🏀 بسکتبال",
 "cg basket"],["⚽ فوتبال","cg foot"]],[["🎲 تاس","cg dice"],["🎳 بولینگ","cg bowl"]],[["🔫 رولت روسی","newrr"]]]);function pi(t,e,i){if(!Object.
 hasOwn(ft,i))return Ot();let[a,n,r]=ft[i];return r.x?v(t,e,`c ${i} x`,`${n} ${a}`):
 L(`${n} <b>${a}</b>: پیش‌بینی‌ات؟`,[Object.entries(r).map(([o,c])=>[
-c[0],`cw ${i} ${o}`])])}var wi=(t,e,i,a)=>ft[i]?.[2][a]?v(t,e,`c ${i} ${a}`,`${ft[i][1]} ${ft[i][2][a][0]}`):Ot();async function qt(t,e,i,a,n,r){if(n<1)return L("مبلغ نامعتبره.");if(!await b(t,e.id,n))return L(`موجودی کافی نیست (${d(
+c[0],`cw ${i} ${o}`])])}var wi=(t,e,i,a)=>ft[i]?.[2][a]?v(t,e,`c ${i} ${a}`,`${ft[i][1]} ${ft[i][2][a][0]}`):Ot();async function qt(t,e,i,a,n,r){if(n<1||!ft[i]?.[2][a])return L("مبلغ یا انتخاب نامعتبره.");if(!await b(t,e.id,n))return L(`موجودی کافی نیست (${d(
 e.coins)} داری).`);let[,o,c]=ft[i],u=await C(t,"sendDice",{chat_id:t.CHAT,emoji:o,
 reply_parameters:{message_id:r,allow_sending_without_reply:!0}});if(!u.ok||!u.result?.
 dice)return await s(t,"UPDATE g2_players SET coins=coins+? WHERE id=?",n,e.id),L(
 "ارسال نشد؛ پولت برگشت.");let E=c[a][1](u.result.dice.value),f=Math.
 floor(n*E);return f&&await s(t,"UPDATE g2_players SET coins=coins+? WHERE id=?",
 f,e.id),L(f>=n?`🎉 بردی: ${d(f)} (×${E})`:f?`↩️ ${d(f)} برگشت (×${E})`:`😅 باختی: ${d(n)}`,[[["🔁 دوباره",`cw ${i} ${a}`],["🎰 کازینو",
-"games"]]])}var It=5e5,xt=6e4,Ya=.03;async function st(t,e){let i=await g(t,"SELECT * FROM g2_miner WHERE id=? AND done=0",e.id);if(!i)return L(`💻 <b>ماینر</b>\nقیمت: ${d(It)} (یک‌بار مصرف)\nهر ۵ ثانیه ${d(xt)}\nهر دوره ۳٪ خطر 🚨 پلیس\nبعدش ۶ ساعت داغه.`,[[["🔌 خرید و روشن کردن","mnstart"]]]);
-let a=Math.floor((l()-i.t)/5);return a>=i.raid?(await s(t,"UPDATE g2_miner SET done=1 WHERE id=?",e.id),L("🚨 پلیس ریخت! ماینر و پولش رفت.")):
-L(`💻 ماینر روشنه\nجمع شده: <b>${d(a*xt)}</b>`,[[["🔄 بروزرسانی","miner"],["💰 برداشت","mnget"]]])}async function Ri(t,e){if(await g(t,"SELECT 1 AS x FROM g2_miner WHERE id=? AND done=0",e.id))return st(t,e);if(e.coins<It)return L(`${d(It)} لازمه.`);let i=await V(t,e.id,"miner",6*3600);if(i)return L(`دستگاه داغه؛ ${I(
-i)} دیگه.`);if(!await b(t,e.id,It))return L("موجودی کافی نیست.");
-let a=1+Math.floor(Math.log(1-Math.random())/Math.log(1-Ya));return await s(t,"INSERT OR REPLACE INTO g2_miner(id,t,raid,done) VALUES(?,?,?,0)",e.id,l(),a),st(t,
-e)}async function bi(t,e){let i=await g(t,"SELECT * FROM g2_miner WHERE id=? AND done=0",e.id);if(!i)return st(t,e);let a=Math.floor((l()-i.t)/5);return a>=i.raid||
-!await s(t,"UPDATE g2_miner SET done=1 WHERE id=? AND done=0",e.id)?st(t,e):L(`💰 ${d(a*xt)} برداشت شد. ماینر سوخت.`+await $(t,e.id,a*xt))}var U=(t,e=[])=>({text:t,kb:[...e,...R]}),ct={pride:["پراید",2e5,30],p206:[
+"games"]]])}var It=5e5,xt=6e4,Ya=.03;var MN=[[1e5,12e3,.03],[5e5,6e4,.03],[25e5,3e5,.035],[1e7,12e5,.04]],mnType=async(t,id)=>MN[(await g(t,"SELECT m FROM g2_mtype WHERE id=?",id))?.m??1];
+async function st(t,e){let i=await g(t,"SELECT * FROM g2_miner WHERE id=? AND done=0",e.id);if(!i)return L("💻 <b>ماینر</b> (یک‌بار مصرف)\n"+MN.map(m=>`${d(m[0])}: هر ۵ ثانیه ${d(m[1])} | خطر ${m[2]*100}٪`).join("\n")+"\nبعدش ۶ ساعت داغه.",MN.map((m,n)=>[[`🔌 ${d(m[0])}`,"mnstart "+n]]));
+let c=await mnType(t,e.id),a=Math.floor((l()-i.t)/5);return a>=i.raid?(await s(t,"UPDATE g2_miner SET done=1 WHERE id=?",e.id),L("🚨 پلیس ریخت! ماینر و پولش رفت.")):L(`💻 ماینر روشنه\nجمع شده: <b>${d(a*c[1])}</b>`,[[["🔄 بروزرسانی","miner"],["💰 برداشت","mnget"]]])}
+async function Ri(t,e,k){let c=MN[Number(k)];if(!c||await g(t,"SELECT 1 AS x FROM g2_miner WHERE id=? AND done=0",e.id))return st(t,e);if(e.coins<c[0])return L(`${d(c[0])} لازمه.`);let i=await V(t,e.id,"miner",6*3600);if(i)return L(`دستگاه داغه؛ ${I(i)} دیگه.`);if(!await b(t,e.id,c[0]))return L("موجودی کافی نیست.");let a=1+Math.floor(Math.log(1-Math.random())/Math.log(1-c[2]));await s(t,"INSERT OR REPLACE INTO g2_mtype(id,m) VALUES(?,?)",e.id,Number(k));await s(t,"INSERT OR REPLACE INTO g2_miner(id,t,raid,done) VALUES(?,?,?,0)",e.id,l(),a);return st(t,e)}
+async function bi(t,e){let i=await g(t,"SELECT * FROM g2_miner WHERE id=? AND done=0",e.id);if(!i)return st(t,e);let c=await mnType(t,e.id),a=Math.floor((l()-i.t)/5);return a>=i.raid||!await s(t,"UPDATE g2_miner SET done=1 WHERE id=? AND done=0",e.id)?st(t,e):L(`💰 ${d(a*c[1])} برداشت شد. ماینر سوخت.`+await $(t,e.id,a*c[1]))}var U=(t,e=[])=>({text:t,kb:[...e,...R]}),ct={pride:["پراید",2e5,30],p206:[
 "پژو ۲۰۶",5e5,38],samand:["سمند",12e5,44],bmw:["BMW",8e6,60],benz:["بنز",2e7,66],porsche:["پورشه",6e7,76],lambo:["لامبورگینی",2e8,88],
 bugatti:["بوگاتی",5e8,100]},Mt=t=>ct[t][1],Ni={eng:"موتور",turbo:"توربو",tire:"لاستیک",brake:"ترمز",nitro:"نیترو"},Rt=(t,e)=>g(t,"SELECT * FROM g2_cars WHERE id=?",e);async function zt(t,e){let i=await Rt(t,e.id);if(!i)return U("🅿️ پارکینگت خالیه. یک ماشین بخر:",Object.entries(ct).map(([n,r])=>[[`${r[0]} | ${d(r[1])}`,
 "cbuy "+n]]));let a=Object.entries(Ni).map(([n,r])=>[`${r} ${i[n]}/3`,"cup "+n]);
@@ -504,7 +502,7 @@ gqget:sa,grab:ca,g:ki,newrr:(t,e)=>v(t,e,"new rr","🔫 رولت روسی: ور�
 newrace:(t,e)=>v(t,e,"new race","🚗 مسابقه: ورودی هر نفر؟"),newbox:(t,e)=>v(
 t,e,"new box","🥊 بوکس: مبلغ شرط هر بوکسور؟"),newmaf:(t,e)=>At(
 t,e,"maf",0)},fe={"/start":"menu","/help":"help",منو:"menu",شروع:"menu",راهنما:"help",پروفایل:"profile",کیف:"wallet","کیف پول":"wallet",بانک:"wallet",شغل:"jobs","شغل ها":"jobs",معدن:"mine",رتبه:"top","رتبه بندی":"top",جبهه:"side",تسویه:"repay",عملیات:"crime","اداره پلیس":"station",گشت:"patrol",زندان:"jail",زیرزمین:"shop",استریت:"street",مارکت:"market",کازینو:"games",مسابقات:"arena","شب مافیا":"newmaf",ماینر:"miner",بوکس:"newbox",رولت:"newrr","زیرزمین 13":"shop",وسایل:"bag",بیمارستان:"heal",دسته:"gang","ترک دسته":"leave",محله:"turf",سرقت:"heist",پارکینگ:"garage","کسب وکار":"biz",مغازه:"biz","مغازه ها":"biz",املاک:"estate",سرگرمی:"games",ترید:"trades",ماموریت:"quests",مأموریت:"quests","راهنمای ترید":"thelp"},un={واریز:Se,برداشت:_e,سپرده:De,وام:xe},
-ln=[[/^کد (\S{3,20})$/,(t,e,i)=>Ea(t,e,i[1])],[/^جبهه (پلیس|خلافکار)$/,
+ln=[[/^تاس (زوج|فرد) ?(\d{1,16})$/,(t,e,i,a,n)=>qt(t,e,"dice",i[1]==="زوج"?"e":"o",Number(i[2]),n.message_id)],[/^کد (\S{3,20})$/,(t,e,i)=>Ea(t,e,i[1])],[/^جبهه (پلیس|خلافکار)$/,
 (t,e,i)=>ht(t,e,i[1])],[/^(نبرد|مبارزه)$/,(t,e,i,a)=>ei(t,e,a)],[/^بوکس (\d{1,16})$/,
 (t,e,i)=>At(t,e,"box",Number(i[1]))],[/^دعوت$/,(t,e,i,a)=>Pi(t,e,a)],[/^اخراج$/,
 (t,e,i,a)=>Yi(t,e,a)],[/^بونتی (\d{1,16})$/,(t,e,i,a)=>W.bounty(t,e,Number(
@@ -512,7 +510,7 @@ i[1]),a)],[/^ساخت (کلانتری|مافیا|گنگ) (.{1,20})$/,(t,e,i)=>Ci
 t,e,i[1]==="کلانتری"?"police":"crime",i[2])],[/^(واریز|برداشت) خزانه (\d{1,16})$/,
 (t,e,i)=>Ki(t,e,i[1]==="واریز"?"in":"out",Number(i[2]))],[/^فروش (.+) (\d{1,16})$/,
 (t,e,i)=>ii(t,e,i[1],Number(i[2]))],[/^مسابقه (\d{1,16})$/,(t,e,i)=>At(t,e,
-"race",Number(i[1]))],[/^(اسلات|تاس|بولینگ) ?(\d{1,16})$/,(t,e,i,a,n)=>qt(
+"race",Number(i[1]))],[/^(اسلات|بولینگ) ?(\d{1,16})$/,(t,e,i,a,n)=>qt(
 t,e,{اسلات:"slot",تاس:"dice",بولینگ:"bowl"}[i[1]],"x",Number(i[2]),
 n.message_id)],[/^(لانگ|شورت) (\d{1,16}) (\d{1,2})$/,(t,e,i)=>de(t,e,i[1]===
 "لانگ"?1:-1,Number(i[2]),Number(i[3]))],[/^(واریز|برداشت|سپرده|وام) ?(\d{1,16})$/,
@@ -547,12 +545,76 @@ t,"sendMessage",{chat_id:t.CHAT,text:T.text,parse_mode:"HTML",reply_markup:Tt(T.
 owner??n.id,T.kb),reply_parameters:{message_id:a.message_id,allow_sending_without_reply:!0}})}
 async function wn(t){await qi(t),await Wi(t);let e=await re(t),i=new Date(Date.now()+
 126e5),{results:a}=await w(t,"SELECT * FROM g2_chats LIMIT 20").all();for(let n of a)
-e.length&&await C(t,"sendMessage",{chat_id:n.chat,text:e.join(`\n`),parse_mode:"HTML"}),i.getUTCHours()>=10&&l()-n.ev>6*3600&&(await s(t,"UPDATE g2_chats SET ev=? WHERE chat=?",l(),n.chat),await ue(t,n.chat,Tt))}var ar={async fetch(t,e){
+e.length&&await C(t,"sendMessage",{chat_id:n.chat,text:e.join(`\n`),parse_mode:"HTML"}),i.getUTCHours()>=10&&l()-n.ev>6*3600&&(await s(t,"UPDATE g2_chats SET ev=? WHERE chat=?",l(),n.chat),await ue(t,n.chat,Tt))}
+
+var ACH=[["car","🚗 اولین ماشین",2e4,"SELECT 1 FROM g2_cars WHERE id=?"],["biz","🏪 کاسب",2e4,"SELECT 1 FROM g2_assets WHERE id=? AND kind='biz' AND lvl>0"],["gem","💎 اولین الماس",3e4,"SELECT 1 FROM g2_players WHERE id=? AND diamond>0"],["rich","💰 میلیونر",5e4,"SELECT 1 FROM g2_players WHERE id=? AND coins+bank>=1000000"],["pro","⭐ حرفه‌ای جبهه",5e4,"SELECT 1 FROM g2_players WHERE id=? AND side_xp>=320"]];
+async function extra(t,u){
+let send=(chat,text,kb)=>C(t,"sendMessage",{chat_id:chat,text,...kb&&{reply_markup:{inline_keyboard:kb}}}),mc=u.my_chat_member;
+if(mc){let inside=a=>["member","administrator"].includes(a);if(mc.chat.type!=="private"&&inside(mc.new_chat_member.status)&&!inside(mc.old_chat_member.status)){let c=await C(t,"getChatMemberCount",{chat_id:mc.chat.id});if(c.ok&&c.result>=20){await Re(t,mc.from);await s(t,"INSERT OR IGNORE INTO g2_ref(chat,id) VALUES(?,?)",mc.chat.id,mc.from.id)}}return!0}
+let cb=u.callback_query,m=cb?cb.message:u.message,from=cb?cb.from:m?.from;if(!m||!from||from.is_bot)return!1;
+let chat=m.chat.id,day=Math.floor((l()+12600)/86400),wk=Math.floor((day+5)/7),x=cb&&cb.data.match(/x:(\w+)(?: (\w+))?$/),cmd=x?x[1]:{روزانه:"day",دستاوردها:"ach",فصل:"week","راهنمای شروع":"start"}[(m.text||"").trim()];
+if(m.chat.type!=="private"){let r=await g(t,"SELECT id FROM g2_ref WHERE chat=? AND done=0",chat);if(r){let n=await g(t,"SELECT COUNT(DISTINCT id) AS n FROM g2_daily WHERE k=?","g"+chat);if(n.n>=5&&await s(t,"UPDATE g2_ref SET done=1 WHERE chat=? AND done=0",chat)){await $(t,r.id,5e4);await send(chat,"🎉 جایزه اضافه کردن ربات به گروه (۵۰ هزار سکه) به دعوت‌کننده داده شد.")}}}
+if(await s(t,"INSERT OR IGNORE INTO g2_kv(id,k,v) VALUES(0,?,1)","w"+(wk-1))){let{results:top}=await w(t,"SELECT p.id FROM g2_week k JOIN g2_players p ON p.id=k.id WHERE k.wk=? AND p.xp>k.base AND p.banned=0 ORDER BY p.xp-k.base DESC LIMIT 3",wk-1).all();for(let n=0;n<top.length;n++){let z=[2e5,1e5,5e4][n];await $(t,top[n].id,z);await send(top[n].id,`🏁 رتبه ${n+1} فصل هفته شدی: ${d(z)} سکه`)}}
+await s(t,"INSERT OR IGNORE INTO g2_week(id,wk,base) SELECT id,?,xp FROM g2_players WHERE id=?",wk,from.id);
+if(!cmd)return!1;
+let e=await Re(t,from);if(e.banned)return!0;if(cb)await C(t,"answerCallbackQuery",{callback_query_id:cb.id});
+let once=k=>s(t,"INSERT OR IGNORE INTO g2_kv(id,k,v) VALUES(?,?,1)",e.id,k),say=(text,kb)=>send(chat,`${from.first_name}\n${text}`,kb).then(()=>!0);
+if(cmd==="day"){let last=await g(t,"SELECT v FROM g2_kv WHERE id=? AND k='day'",e.id);if(last&&Math.floor(last.v/10)===day)return say("جایزه امروز رو گرفتی؛ فردا بیا.");
+let n=last&&Math.floor(last.v/10)===day-1?Math.min(7,last.v%10+1):1,v=day*10+n;
+if(!await s(t,"INSERT INTO g2_kv(id,k,v) VALUES(?,'day',?) ON CONFLICT(id,k) DO UPDATE SET v=excluded.v WHERE v/10<?",e.id,v,day))return!0;
+let z=3e3+n*2e3;return say(`🎁 روز ${n}: ${d(z)} سکه`+await $(t,e.id,z))}
+if(cmd==="ach"){let out=[];for(let[k,name,z,sql]of ACH){let got=await g(t,"SELECT 1 AS x FROM g2_kv WHERE id=? AND k=?",e.id,"a_"+k);if(!got&&await g(t,sql,e.id)&&await once("a_"+k)){await $(t,e.id,z);got=1}out.push(`${got?"✅":"🔒"} ${name} — ${d(z)}`)}return say("🏅 دستاوردها\n"+out.join("\n"))}
+if(cmd==="week"){let{results:top}=await w(t,"SELECT p.name,p.xp-k.base AS n FROM g2_week k JOIN g2_players p ON p.id=k.id WHERE k.wk=? AND p.xp>k.base AND p.banned=0 ORDER BY n DESC LIMIT 10",wk).all();return say("🏁 فصل این هفته (تجربه کسب‌شده)\nجایزه: ۲۰۰ / ۱۰۰ / ۵۰ هزار\n"+top.map((a,n)=>`${n+1}. ${a.name} — ${a.n}`).join("\n"))}
+let steps=[["انتخاب جبهه («جبهه»)",!!e.side],["یک بار کار کن («شغل»)",e.xp>0],["پول بذار بانک («واریز 1000»)",e.bank>0]],ok=steps.every(a=>a[1]),paid=ok&&await once("start");if(paid)await $(t,e.id,15e3);
+return say("🧭 راهنمای شروع\n"+steps.map(a=>(a[1]?"✅ ":"⬜ ")+a[0]).join("\n")+(paid?"\n🎉 ۱۵ هزار سکه گرفتی!":ok?"\nجایزه رو گرفتی.":"\nهمه رو انجام بده و دوباره بزن: ۱۵ هزار سکه"),[[{text:"🔄 بررسی",callback_data:"x:start"}]])}
+var shopSql=["CREATE TABLE IF NOT EXISTS g2_kv(id INTEGER,k TEXT,v INTEGER,PRIMARY KEY(id,k))","CREATE TABLE IF NOT EXISTS g2_mtype(id INTEGER PRIMARY KEY,m INTEGER)","CREATE TABLE IF NOT EXISTS g2_ref(chat INTEGER PRIMARY KEY,id INTEGER,done INTEGER DEFAULT 0)","CREATE TABLE IF NOT EXISTS g2_week(id INTEGER,wk INTEGER,base INTEGER,PRIMARY KEY(id,wk))","CREATE TABLE IF NOT EXISTS g2_pay(charge TEXT PRIMARY KEY,id INTEGER,coins INTEGER,stars INTEGER,t INTEGER)","CREATE TABLE IF NOT EXISTS g2_order(oid INTEGER PRIMARY KEY AUTOINCREMENT,id INTEGER,pack INTEGER,status TEXT,t INTEGER)"],
+packs=[[5e4,10,45e3],[2e5,30,135e3],[5e5,60,27e4],[12e5,120,54e4],[4e6,300,135e4]];
+async function shop(t,u){
+let admin=String(t.ADMIN_ID).trim(),send=(chat,text,kb)=>C(t,"sendMessage",{chat_id:chat,text,...kb&&{reply_markup:{inline_keyboard:kb}}});
+let q=u.pre_checkout_query;
+if(q){let k=packs[Number(q.invoice_payload.split(":")[1])],ok=!!k&&q.currency==="XTR"&&q.total_amount===k[1];await C(t,"answerPreCheckoutQuery",{pre_checkout_query_id:q.id,ok,...!ok&&{error_message:"بسته نامعتبر است."}});return!0}
+let cb=u.callback_query,m=cb?cb.message:u.message,from=cb?cb.from:m?.from;if(!m||!from||from.is_bot)return!1;
+let chat=m.chat.id,dm=m.chat.type==="private",text=(m.text||"").trim();
+let paid=m.successful_payment;
+if(!cb&&paid){let k=packs[Number(paid.invoice_payload.split(":")[1])],c=paid.telegram_payment_charge_id;if(!k)return!0;await Re(t,from);
+await t.DB.batch([t.DB.prepare("UPDATE g2_players SET coins=coins+? WHERE id=? AND NOT EXISTS(SELECT 1 FROM g2_pay WHERE charge=?)").bind(k[0],from.id,c),t.DB.prepare("INSERT OR IGNORE INTO g2_pay(charge,id,coins,stars,t) VALUES(?,?,?,?,?)").bind(c,from.id,k[0],k[1],l())]);
+await send(chat,`✅ ${d(k[0])} سکه واریز شد.\nکد پرداخت: ${c}`);return!0}
+let x=cb&&cb.data.match(/pay:(\w+)(?::(\d+))?$/);
+if(x){let[,act,arg]=x,n=Number(arg),ans=(a)=>C(t,"answerCallbackQuery",{callback_query_id:cb.id,text:a,show_alert:!!a});
+if(act==="ok"||act==="no"){if(String(from.id)!==admin)return await ans("فقط مدیر."),!0;
+let o=await g(t,"SELECT * FROM g2_order WHERE oid=? AND status='wait'",n);if(!o)return await ans("قبلاً بررسی شده."),!0;
+let k=packs[o.pack],done=t.DB.prepare("UPDATE g2_order SET status=? WHERE oid=? AND status='wait'").bind(act,n);
+await t.DB.batch(act==="ok"?[t.DB.prepare("UPDATE g2_players SET coins=coins+? WHERE id=(SELECT id FROM g2_order WHERE oid=? AND status='wait')").bind(k[0],n),done]:[done]);
+await send(o.id,act==="ok"?`✅ سفارش ${n} تأیید شد؛ ${d(k[0])} سکه واریز شد.`:`❌ سفارش ${n} رد شد. برای پیگیری: /paysupport`);
+await ans(act==="ok"?"تأیید شد":"رد شد");return!0}
+if(!dm)return await ans("خرید فقط در پیوی ربات انجام می‌شود."),!0;
+let pl=await Re(t,from);if(pl.banned)return await ans("مسدود شدی."),!0;await ans();
+let k=packs[n];
+if(act==="s"&&k)await C(t,"sendInvoice",{chat_id:chat,title:`${d(k[0])} سکه`,description:"سکه بازی NEXORA",payload:"p:"+n,currency:"XTR",prices:[{label:"سکه",amount:k[1]}]});
+else if(act==="c"&&k){if(!t.CARD_NUMBER)return await send(chat,"کارت به کارت فعال نیست."),!0;
+await s(t,"DELETE FROM g2_order WHERE id=? AND status='new'",from.id);await s(t,"INSERT INTO g2_order(id,pack,status,t) VALUES(?,?,'new',?)",from.id,n,l());
+await send(chat,`💳 مبلغ ${d(k[2])} تومان را واریز کنید:\n${t.CARD_NUMBER}\n${t.CARD_NAME||""}\n\nبعد عکس رسید را همین‌جا بفرستید.`)}
+else await shopMenu(send,chat);return!0}
+if(cb)return!1;
+if(dm&&m.photo){let o=await g(t,"SELECT * FROM g2_order WHERE id=? AND status='new' AND t>?",from.id,l()-86400);if(!o)return!1;
+let k=packs[o.pack],r=await C(t,"sendPhoto",{chat_id:admin,photo:m.photo[m.photo.length-1].file_id,caption:`سفارش ${o.oid}\nکاربر: ${from.first_name} (${from.id})\n${d(k[0])} سکه | ${d(k[2])} تومان\nاول واریز را در بانک چک کنید.`,reply_markup:{inline_keyboard:[[{text:"✅ تأیید",callback_data:"pay:ok:"+o.oid},{text:"❌ رد",callback_data:"pay:no:"+o.oid}]]}});
+if(r.ok)await s(t,"UPDATE g2_order SET status='wait' WHERE oid=?",o.oid);
+await send(chat,r.ok?"رسید دریافت شد و بعد از بررسی نتیجه اعلام می‌شود.":"ارسال رسید ناموفق بود؛ دوباره بفرستید.");return!0}
+if(["فروشگاه","خرید سکه","/buy"].includes(text)){if(!dm)return await send(chat,"برای خرید سکه به پیوی ربات بیایید."),!0;await shopMenu(send,chat);return!0}
+if(text.startsWith("/paysupport")){await send(chat,"برای پیگیری خرید بنویسید:\nپشتیبانی و بعد توضیح و کد پرداخت");return!0}
+if(dm&&text.startsWith("پشتیبانی ")){await send(admin,`پشتیبانی از ${from.id}:\n${text.slice(9)}`);await send(chat,"پیام شما ارسال شد.");return!0}
+if(String(from.id)===admin&&text.startsWith("/refund ")){let r=await g(t,"SELECT * FROM g2_pay WHERE charge=?",text.slice(8).trim());if(!r)return await send(chat,"پرداخت پیدا نشد."),!0;
+let a=await C(t,"refundStarPayment",{user_id:r.id,telegram_payment_charge_id:r.charge});
+if(a.ok)await s(t,"UPDATE g2_players SET coins=MAX(0,coins-?) WHERE id=?",r.coins,r.id);
+await send(chat,a.ok?"ستاره پس داده شد.":"خطا: "+a.description);return!0}
+return!1}
+function shopMenu(send,chat){return send(chat,"🛒 فروشگاه سکه\n⭐ استارز یا 💳 کارت به کارت:",packs.map((k,n)=>[{text:`${d(k[0])} | ${k[1]}⭐`,callback_data:"pay:s:"+n},{text:`💳 ${d(k[2])} تومان`,callback_data:"pay:c:"+n}]))}
+var ar={async fetch(t,e){
 let i=new URL(t.url);if(i.pathname==="/setup"){if(i.searchParams.get("key")!==e.
 SECRET)return new Response("forbidden",{status:403});await we(e);for(let n of sn)
-await e.DB.prepare(n).run();await cn(e),await Xe(e);let a=await C(e,"setWebhook",
-{url:i.origin+"/hook",secret_token:e.SECRET,allowed_updates:["message","callback_query"]});return new Response(a.ok?"OK: ربات آماده است":"خطا: "+
+await e.DB.prepare(n).run();for(let n of shopSql)await e.DB.prepare(n).run();await cn(e),await Xe(e);let a=await C(e,"setWebhook",
+{url:i.origin+"/hook",secret_token:e.SECRET,allowed_updates:["message","callback_query","pre_checkout_query","my_chat_member"]});return new Response(a.ok?"OK: ربات آماده است":"خطا: "+
 a.description)}if(i.pathname!=="/hook"||t.method!=="POST")return new Response("NEXORA");if(t.headers.get("x-telegram-bot-api-secret-token")!==e.SECRET)return new Response(
-"forbidden",{status:403});try{let a=await t.json();await s(e,"INSERT OR IGNORE INTO g2_seen(u,t) VALUES(?,?)",a.update_id,l())&&await pn(e,a),a.update_id%500===
+"forbidden",{status:403});try{let a=await t.json();await s(e,"INSERT OR IGNORE INTO g2_seen(u,t) VALUES(?,?)",a.update_id,l())&&(await extra(e,a)||await shop(e,a)||await pn(e,a)),a.update_id%500===
 0&&await s(e,"DELETE FROM g2_seen WHERE t<?",l()-86400)}catch(a){console.error(a.
 stack||a)}return new Response("ok")},async scheduled(t,e){await wn(e)}};export{ar as default};
