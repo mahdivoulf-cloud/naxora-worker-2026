@@ -18,7 +18,7 @@ t,"INSERT OR IGNORE INTO g2_daily(id,day,k) VALUES(?,?,?)",e,k(),i),await s(t,"U
 1}async function $(t,e,i){let a=await g(t,"SELECT loan,loan_due FROM g2_players WHERE id=?",e),n=a.loan>0&&a.loan_due<l()?Math.min(i,a.loan):0;return await s(t,
 "UPDATE g2_players SET coins=coins+?, loan=loan-? WHERE id=?",i-n,n,e),n?`\n⚠️ ${d(n)} سکه بابت وام عقب‌افتاده کم شد.`:""}var wa=[[["👤 پروفایل","profile"],["💰 کیف پول","wallet"]],[["🌆 استریت","street"]],[["💼 شغل","jobs"],["⛏ معدن","mine"]],[["🛒 مارکت","market"],["🕳 زیرزمین ۱۳","shop"]],[["🏪 مغازه‌ها",
 "biz"],["🎰 کازینو","games"]],[["💹 ترید","trades"],["🕵️ شب مافیا",
-"newmaf"]],[["🎯 مأموریت","quests"],["🏆 رتبه","top"]],[["🎁 روزانه","x:day"],["🏅 دستاوردها","x:ach"]],[["🏁 فصل هفته","x:week"],["🧭 راهنمای شروع","x:start"]],[["🔁 تغییر جبهه","side"],["💻 ماینر","miner"]],[["🛒 فروشگاه سکه","pay:home"]],[["📖 راهنما","help"]]],R=[[["🏠 منو","menu"]]],Ra={police:["سرباز","گروهبان",
+"newmaf"]],[["🎯 مأموریت","quests"],["🏆 رتبه","top"]],[["🎁 روزانه","x:day"],["🏅 دستاوردها","x:ach"]],[["🏁 فصل هفته","x:week"],["🧭 راهنمای شروع","x:start"]],[["💻 ماینر","miner"],["📣 جایزه گروه","x:group"]],[["🛒 فروشگاه سکه","pay:home"]],[["📖 راهنما","help"]]],R=[[["🏠 منو","menu"]]],Ra={police:["سرباز","گروهبان",
 "ستوان","سرگرد","سرهنگ"],crime:["پادو","سارق","دست راست",
 "کاپو","پدرخوانده"]},ba=t=>Ra[t.side][Math.min(4,Math.floor(Math.sqrt(
 t.side_xp/80)))],be=()=>({text:`🌆 <b>NEXORA</b>\nیکی رو انتخاب کن:`,kb:wa});function Ne(t,e){let i=e.side?(e.side===
@@ -34,7 +34,7 @@ await s(t,"UPDATE g2_players SET side=?, side_xp=0 WHERE id=?",a,e.id);return{te
 "station"]],[["🚓 گشت","patrol"],["🏦 دفاع از بانک","heist"]]]:
 [[["🏴 گنگ","gang"],["🦹 عملیات خلاف","crime"]],[["🏦 سرقت بانک",
 "heist"],["⛓ زندان","jail"]]];return{text:e.side==="police"?"🌆 <b>استریت</b> | 👮 پلیس":"🌆 <b>استریت</b> | 🦹 خلافکار",kb:[...i,
-[["🏆 مسابقات","arena"],["🏙 محله","turf"]],...R]}}var ye=()=>({text:`🏆 <b>مسابقات</b>\nمسابقه و بوکس توی گروه اجرا می‌شن و تماشاگرها می‌تونن شرط ببندن.`,
+[["🏆 مسابقات","arena"],["🏙 محله","turf"]],[["🔁 تغییر جبهه","side"]],...R]}}var ye=()=>({text:`🏆 <b>مسابقات</b>\nمسابقه و بوکس توی گروه اجرا می‌شن و تماشاگرها می‌تونن شرط ببندن.`,
 kb:[[["🚗 مسابقه ماشین","newrace"],["🥊 بوکس","newbox"]],[["💻 ماینر","miner"],["🅿️ پارکینگ","garage"]],[["🌆 استریت",
 "street"]],...R]});async function he(t,e,m){let w_=m==="w",{results:r}=await w(t,`SELECT name,xp,(SELECT COUNT(*) FROM g2_kv k WHERE k.id=g2_players.id AND k.k LIKE 'a%') AS m,coins+bank+dep-loan AS w FROM g2_players WHERE banned=0 ORDER BY ${w_?"w DESC, xp DESC":"xp DESC, w DESC"} LIMIT 10`).all(),at=new Date().toLocaleTimeString("en-GB",{timeZone:"Asia/Tehran"});return{text:`🏆 <b>برترین‌ها (${w_?"ثروت":"لول"})</b>\n`+r.map((a,n)=>`${n+1}. ${p(a.name)}${a.m?" 🏅"+a.m:""} — لول ${X(a.xp)} | ${d(a.w)}`).join("\n")+`\n\n🕒 ${at}`,kb:[[["📈 لول","top x"],["💰 ثروت","top w"]],[["🔄 بروزرسانی",w_?"top w":"top x"]],...R]}}var G=t=>({text:t,kb:R});function $e(t,e){let i=`💰 کیف پول: ${d(e.coins)}\n🏦 بانک: ${d(e.bank)}`;e.dep&&(i+=`\n📦 سپرده: ${d(e.dep)} (${e.dep_end>l()?I(e.dep_end-l())+" مانده":"آماده برداشت"})`),e.loan&&(i+=`\n💳 بدهی وام: ${d(e.loan)}${e.loan_due<l()?" (عقب‌افتاده!)":""}`),
 i+=`\n\nدستورها: واریز 5 هزار | برداشت 5 هزار | سپرده 20 هزار | وام 50 هزار | تسویه | انتقال 5 هزار`;let a=e.dep&&e.dep_end<=l()?[[["📦 برداشت سپرده",
@@ -552,13 +552,14 @@ async function extra(t,u){
 let send=(chat,text,kb)=>C(t,"sendMessage",{chat_id:chat,text,...kb&&{reply_markup:{inline_keyboard:kb}}}),mc=u.my_chat_member;
 if(mc){let inside=a=>["member","administrator"].includes(a);if(mc.chat.type!=="private"&&inside(mc.new_chat_member.status)&&!inside(mc.old_chat_member.status)){let c=await C(t,"getChatMemberCount",{chat_id:mc.chat.id});if(c.ok&&c.result>=20){await Re(t,mc.from);await s(t,"INSERT OR IGNORE INTO g2_ref(chat,id) VALUES(?,?)",mc.chat.id,mc.from.id)}}return!0}
 let cb=u.callback_query,m=cb?cb.message:u.message,from=cb?cb.from:m?.from;if(!m||!from||from.is_bot)return!1;
-let chat=m.chat.id,day=Math.floor((l()+12600)/86400),wk=Math.floor((day+5)/7),x=cb&&cb.data.match(/x:(\w+)(?: (\w+))?$/),cmd=x?x[1]:{روزانه:"day",دستاوردها:"ach",فصل:"week","راهنمای شروع":"start"}[(m.text||"").trim()];
+let chat=m.chat.id,day=Math.floor((l()+12600)/86400),wk=Math.floor((day+5)/7),x=cb&&cb.data.match(/x:(\w+)(?: (\w+))?$/),cmd=x?x[1]:{"جایزه گروه":"group",روزانه:"day",دستاوردها:"ach",فصل:"week","راهنمای شروع":"start"}[(m.text||"").trim()];
 if(m.chat.type!=="private"){let r=await g(t,"SELECT id FROM g2_ref WHERE chat=? AND done=0",chat);if(r){let n=await g(t,"SELECT COUNT(DISTINCT id) AS n FROM g2_daily WHERE k=?","g"+chat);if(n.n>=5&&await s(t,"UPDATE g2_ref SET done=1 WHERE chat=? AND done=0 AND (SELECT COUNT(*) FROM g2_ref WHERE id=? AND done=1)<2",chat,r.id)){await $(t,r.id,5e4);await send(chat,"🎉 جایزه اضافه کردن ربات به گروه (۵۰ هزار سکه) به دعوت‌کننده داده شد.")}}}
 if(await s(t,"INSERT OR IGNORE INTO g2_kv(id,k,v) VALUES(0,?,1)","w"+(wk-1))){let{results:top}=await w(t,"SELECT p.id FROM g2_week k JOIN g2_players p ON p.id=k.id WHERE k.wk=? AND p.xp>k.base AND p.banned=0 ORDER BY p.xp-k.base DESC LIMIT 3",wk-1).all();for(let n=0;n<top.length;n++){let z=[2e5,1e5,5e4][n];await $(t,top[n].id,z);await send(top[n].id,`🏁 رتبه ${n+1} فصل هفته شدی: ${d(z)} سکه`)}}
 await s(t,"INSERT OR IGNORE INTO g2_week(id,wk,base) SELECT id,?,xp FROM g2_players WHERE id=?",wk,from.id);
 if(!cmd)return!1;
 let e=await Re(t,from);if(e.banned)return!0;if(cb)await C(t,"answerCallbackQuery",{callback_query_id:cb.id});
 let once=k=>s(t,"INSERT OR IGNORE INTO g2_kv(id,k,v) VALUES(?,?,1)",e.id,k),say=(text,kb)=>send(chat,`${from.first_name}\n${text}`,kb).then(()=>!0);
+if(cmd==="group"){let n=await g(t,"SELECT COUNT(*) AS n FROM g2_ref WHERE id=? AND done=1",e.id),me=await C(t,"getMe",{});return say(`📣 ربات رو به گروه اضافه کن و ۵۰ هزار سکه بگیر\n• گروه حداقل ۲۰ عضو داشته باشه\n• ۵ نفر توی گروه بازی کنن\n• هر گروه یک‌بار، هر نفر حداکثر ۲ بار\nجایزه‌های گرفته‌شده: ${n.n} از ۲`,me.ok?[[{text:"➕ افزودن به گروه",url:`https://t.me/${me.result.username}?startgroup=true`}]]:void 0)}
 if(cmd==="day"){let last=await g(t,"SELECT v FROM g2_kv WHERE id=? AND k='day'",e.id);if(last&&Math.floor(last.v/10)===day)return say("جایزه امروز رو گرفتی؛ فردا بیا.");
 let n=last&&Math.floor(last.v/10)===day-1?Math.min(7,last.v%10+1):1,v=day*10+n;
 if(!await s(t,"INSERT INTO g2_kv(id,k,v) VALUES(?,'day',?) ON CONFLICT(id,k) DO UPDATE SET v=excluded.v WHERE v/10<?",e.id,v,day))return!0;
